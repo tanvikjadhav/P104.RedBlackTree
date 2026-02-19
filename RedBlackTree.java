@@ -1,8 +1,8 @@
 /**
  * RedBlackTree class for CS400 midweek submission.
- * Only minimal functionality required.
+ * Minimal functionality required.
  */
-public class RedBlackTree<T extends Comparable<T>> extends BinarySearchTree<T> {
+public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
 
     /**
      * Default constructor.
@@ -13,16 +13,15 @@ public class RedBlackTree<T extends Comparable<T>> extends BinarySearchTree<T> {
 
     /**
      * Checks and repairs red property violations.
-     * (Intentionally empty for midweek submission.)
+     * (Left empty for midweek submission.)
      */
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // intentionally left blank
+        // intentionally empty
     }
 
     /**
      * Inserts a value into the Red-Black Tree.
      */
-    @Override
     public void insert(T data) {
         if (data == null) {
             throw new NullPointerException();
@@ -30,17 +29,17 @@ public class RedBlackTree<T extends Comparable<T>> extends BinarySearchTree<T> {
 
         RedBlackNode<T> newNode = new RedBlackNode<>(data);
 
-        // case: empty tree → root must be black
+        // empty tree → root must be black
         if (this.root == null) {
             this.root = newNode;
             ((RedBlackNode<T>) this.root).isBlackNode = true;
             return;
         }
 
-        // normal BST insert
+        // normal BST insert (method provided by superclass)
         insertHelper(newNode, this.root);
 
-        // fix possible red-red violation (does nothing for midweek)
+        // fix red-red violation (does nothing in midweek)
         ensureRedProperty(newNode);
 
         // root must always be black
