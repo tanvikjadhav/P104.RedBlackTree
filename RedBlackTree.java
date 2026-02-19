@@ -1,5 +1,4 @@
 public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
-
     public RedBlackTree() {
         super();
     }
