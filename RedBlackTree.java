@@ -4,10 +4,16 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         super();
     }
 
+    /**
+     * Midweek: empty repair method
+     */
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // midweek empty
+        // empty for midweek
     }
 
+    /**
+     * Inserts data as a red node and ensures root is black.
+     */
     @Override
     public void insert(T data) {
         if (data == null)
