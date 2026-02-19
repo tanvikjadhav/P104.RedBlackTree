@@ -13,17 +13,9 @@ public class RedBlackTree<T extends Comparable<T>> extends BinarySearchTree<T> {
         if (data == null)
             throw new NullPointerException();
 
-        RedBlackNode<T> newNode = new RedBlackNode<>(data);
+        super.insert(data);
 
-        if (this.root == null) {
-            this.root = newNode;
-            ((RedBlackNode<T>) this.root).isBlackNode = true;
-            return;
-        }
-
-        insertHelper(newNode, this.root);
-        ensureRedProperty(newNode);
-
+        // root must always be black
         ((RedBlackNode<T>) this.root).isBlackNode = true;
     }
 }
