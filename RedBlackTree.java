@@ -5,7 +5,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
     }
 
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // empty for midweek
+        // midweek empty
     }
 
     @Override
