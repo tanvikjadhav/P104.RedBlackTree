@@ -1,11 +1,4 @@
-/**
- * Red-Black Tree implementation for CS400 P104.
- * Step 4 midweek submission version.
- *
- * NOTE:
- * ensureRedProperty is intentionally left empty for Step 4.
- */
-public class RedBlackTree<T extends Comparable<T>> extends BSTRotation {
+public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
 
     public RedBlackTree() {
         super();
@@ -16,22 +9,17 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation {
      * (Left empty for midweek submission.)
      */
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // TODO: implement in Step 5
+        // TODO: implement later
     }
 
-    /**
-     * Inserts data into the Red-Black Tree.
-     * Newly inserted nodes are red, and root is always black.
-     */
     @Override
     public void insert(Comparable data) {
-        if (data == null) {
+        if (data == null)
             throw new NullPointerException();
-        }
 
         RedBlackNode<T> newNode = new RedBlackNode<>((T) data);
 
-        // empty tree → root black
+        // empty tree → root must be black
         if (this.root == null) {
             this.root = newNode;
             ((RedBlackNode<T>) this.root).isBlackNode = true;
@@ -41,9 +29,10 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation {
         // normal BST insert
         insertHelper(newNode, this.root);
 
-        // DO NOT call ensureRedProperty in Step 4
+        // repair red-red violation
+        ensureRedProperty(newNode);
 
-        // root always black
+        // root must always be black
         ((RedBlackNode<T>) this.root).isBlackNode = true;
     }
 }
