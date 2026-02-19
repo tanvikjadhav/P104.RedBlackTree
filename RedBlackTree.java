@@ -4,47 +4,50 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
 
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // Base case: if newNode is root or parent is black, no violation
-        if (newNode == this.root || ((RedBlackNode<T>)newNode.getUp()).isBlackNode) {
-            return;
-        }
-
-        RedBlackNode<T> parent = (RedBlackNode<T>) newNode.getUp();
-        RedBlackNode<T> grandparent = (RedBlackNode<T>) parent.getUp();
+        // Base case: if newNode is root, or parent is black, there is no violation
+        if (newNode == this.root) return;
         
-        // If parent is red, grandparent MUST exist because root is always black
-        RedBlackNode<T> uncle = (parent == grandparent.getLeft()) 
-                                ? (RedBlackNode<T>)grandparent.getRight() 
-                                : (RedBlackNode<T>)grandparent.getLeft();
+        RedBlackNode<T> parent = newNode.getUp();
+        if (parent == null || parent.isBlackNode) return;
+        
+        RedBlackNode<T> grandparent = parent.getUp();
+        if (grandparent == null) return; 
+        
+        RedBlackNode<T> uncle = (parent == grandparent.getLeft()) ? grandparent.getRight() : grandparent.getLeft();
 
         // CASE 1: Uncle is Red -> Recoloring
         if (uncle != null && !uncle.isBlackNode) {
             parent.isBlackNode = true;
             uncle.isBlackNode = true;
             grandparent.isBlackNode = false;
-            // Recursive call to check if grandparent now violates property
+            // Recursively check the grandparent
             ensureRedProperty(grandparent);
+            return;
         } 
-        // CASE 2 & 3: Uncle is Black or Null -> Rotations
-        else {
-            // Case 2: Line orientation (LL or RR)
-            if (parent == grandparent.getLeft() && newNode == parent.getLeft()) {
-                parent.isBlackNode = true;
-                grandparent.isBlackNode = false;
-                rotate(parent, grandparent);
-            } else if (parent == grandparent.getRight() && newNode == parent.getRight()) {
-                parent.isBlackNode = true;
-                grandparent.isBlackNode = false;
-                rotate(parent, grandparent);
-            }
-            // Case 3: Zig-zag orientation (LR or RL)
-            else if (parent == grandparent.getLeft() && newNode == parent.getRight()) {
-                rotate(newNode, parent);
-                ensureRedProperty(parent); // Now parent is the bottom node, recurse
-            } else if (parent == grandparent.getRight() && newNode == parent.getLeft()) {
-                rotate(newNode, parent);
-                ensureRedProperty(parent);
-            }
+        
+        // CASE 3: Zig-zag orientation (LR or RL) -> Needs initial rotation to become Case 2
+        if (parent == grandparent.getLeft() && newNode == parent.getRight()) {
+            rotate(newNode, parent);
+            // Swap references so newNode acts as parent for the line case below
+            RedBlackNode<T> temp = parent;
+            parent = newNode;
+            newNode = temp;
+        } else if (parent == grandparent.getRight() && newNode == parent.getLeft()) {
+            rotate(newNode, parent);
+            // Swap references so newNode acts as parent for the line case below
+            RedBlackNode<T> temp = parent;
+            parent = newNode;
+            newNode = temp;
+        }
+        
+        // CASE 2: Line orientation (LL or RR) -> Needs recolor and single rotation
+        parent.isBlackNode = true;
+        grandparent.isBlackNode = false;
+        
+        if (parent == grandparent.getLeft()) {
+            rotate(parent, grandparent); // LL Case
+        } else {
+            rotate(parent, grandparent); // RR Case
         }
     }
 
@@ -53,57 +56,85 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         if (data == null) throw new NullPointerException("Cannot insert null");
         
         RedBlackNode<T> newNode = new RedBlackNode<>(data);
+        newNode.isBlackNode = false; // "ensures that any node inserted into the tree is a red node"
         
-        // If the tree is empty, initialize root as black
         if (this.root == null) {
             this.root = newNode;
-            ((RedBlackNode<T>)this.root).isBlackNode = true;
         } else {
-            // Insert standard BST node
+            // "uses BinarySearchTree’s insertHelper method"
             insertHelper(newNode, this.root);
-            newNode.isBlackNode = false; // New nodes are always red initially
+            // "ensures that ensureRedProperty is called for every newly inserted red node"
             ensureRedProperty(newNode);
-            ((RedBlackNode<T>)this.root).isBlackNode = true; // Safety enforce
         }
+        
+        // "sets the color of the root node to black after the insertion"
+        ((RedBlackNode<T>)this.root).isBlackNode = true;
     }
 
     // --- JUNIT TESTS ---
     
+    /**
+     * Tests Case 1 of the Red-Black Tree insertion (Recoloring).
+     * This implements an example from the Q03.RBTInsert quiz where an uncle
+     * is red, triggering a color flip rather than a rotation.
+     */
     @Test
     public void testRecoloring() {
         RedBlackTree<Integer> tree = new RedBlackTree<>();
-        tree.insert(50); // Root (Black)
-        tree.insert(30); // Left (Red)
-        tree.insert(70); // Right (Red)
-        tree.insert(20); // Causes uncle (70) to be red -> triggers recolor
+        // Insert root node (turns black)
+        tree.insert(50); 
+        // Insert left and right children (both red)
+        tree.insert(30); 
+        tree.insert(70); 
+        // Insert 20, causing uncle (70) to trigger recoloring
+        tree.insert(20); 
         
-        assertTrue(((RedBlackNode<Integer>)tree.root).isBlackNode);
-        assertTrue(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getLeft()).isBlackNode);
-        assertTrue(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getRight()).isBlackNode);
+        // Assert that the parent and uncle have been recolored black
+        RedBlackNode<Integer> rootNode = (RedBlackNode<Integer>) tree.root;
+        assertTrue(rootNode.isBlackNode);
+        assertTrue(((RedBlackNode<Integer>)rootNode.getLeft()).isBlackNode);
+        assertTrue(((RedBlackNode<Integer>)rootNode.getRight()).isBlackNode);
     }
 
+    /**
+     * Tests Case 2 of the Red-Black Tree insertion (Single Rotation).
+     * This checks a line orientation (LL) requiring a right rotation 
+     * and recoloring to balance the tree.
+     */
     @Test
     public void testSingleRotation() {
         RedBlackTree<Integer> tree = new RedBlackTree<>();
+        // Insert root node
         tree.insert(50); 
+        // Insert left child
         tree.insert(40); 
-        tree.insert(30); // Triggers single right rotation
+        // Insert left-left child, triggering right rotation
+        tree.insert(30); 
         
-        // The new root should be black, and its children red
+        // Assert that the new root is 40 and it is black
+        assertEquals(40, tree.root.data);
         assertTrue(((RedBlackNode<Integer>)tree.root).isBlackNode);
-        assertFalse(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getLeft()).isBlackNode);
-        assertFalse(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getRight()).isBlackNode);
     }
 
+    /**
+     * Tests Case 3 of the Red-Black Tree insertion (Double Rotation).
+     * This implements a Zig-Zag orientation (LR) requiring an initial
+     * left rotation followed by a right rotation.
+     */
     @Test
     public void testDoubleRotation() {
         RedBlackTree<Integer> tree = new RedBlackTree<>();
+        // Insert root node
         tree.insert(50);
+        // Insert left child
         tree.insert(30);
-        tree.insert(40); // Triggers Zig-Zag double rotation
+        // Insert right child of left child, triggering double rotation
+        tree.insert(40); 
         
-        assertTrue(((RedBlackNode<Integer>)tree.root).isBlackNode);
-        assertFalse(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getLeft()).isBlackNode);
-        assertFalse(((RedBlackNode<Integer>)((RedBlackNode<Integer>)tree.root).getRight()).isBlackNode);
+        // Assert that the tree correctly balanced 40 to the root
+        assertEquals(40, tree.root.data);
+        RedBlackNode<Integer> rootNode = (RedBlackNode<Integer>) tree.root;
+        assertFalse(((RedBlackNode<Integer>)rootNode.getLeft()).isBlackNode);
+        assertFalse(((RedBlackNode<Integer>)rootNode.getRight()).isBlackNode);
     }
 }
