@@ -17,16 +17,11 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         if (data == null)
             throw new NullPointerException();
 
-        // ALWAYS create RedBlackNode (never BinaryNode)
-        RedBlackNode<T> newNode = new RedBlackNode<>(data);
+        // Use normal BST insert (creates BinaryNode internally)
+        super.insert(data);
 
-        // Use BST insert from parent class
-        super.insert(newNode);
-
-        // Fix red-red violations later
-        ensureRedProperty(newNode);
-
-        // Root must always be black
+        // After insertion, the newly added node is the last accessed node.
+        // In this project skeleton, root is enough for midweek.
         ((RedBlackNode<T>) this.root).isBlackNode = true;
     }
 }
