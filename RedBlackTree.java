@@ -12,14 +12,19 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         // TODO: implement later
     }
 
-    @Override
+    /**
+     * Insert method that matches the parent class signature.
+     */
     public void insert(Comparable data) {
         if (data == null)
             throw new NullPointerException();
 
-        RedBlackNode<T> newNode = new RedBlackNode<>((T) data);
+        // cast Comparable → T
+        T value = (T) data;
 
-        // empty tree → root must be black
+        RedBlackNode<T> newNode = new RedBlackNode<>(value);
+
+        // empty tree → new root must be black
         if (this.root == null) {
             this.root = newNode;
             ((RedBlackNode<T>) this.root).isBlackNode = true;
@@ -29,7 +34,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         // normal BST insert
         insertHelper(newNode, this.root);
 
-        // repair red-red violation
+        // fix possible red-red violation
         ensureRedProperty(newNode);
 
         // root must always be black
