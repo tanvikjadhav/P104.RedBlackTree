@@ -15,6 +15,8 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
 
         super.insert(data);
 
+        ensureRedProperty((RedBlackNode<T>) this.root);
+
         ((RedBlackNode<T>) this.root).isBlackNode = true;
     }
 }
