@@ -12,14 +12,6 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         // intentionally empty
     }
 
-    /**
-     * OVERRIDE node creation so BST never creates BinaryNode.
-     */
-    @Override
-    protected BinaryNode<T> createNode(T data) {
-        return new RedBlackNode<>(data);
-    }
-
     @Override
     public void insert(T data) {
         if (data == null)
@@ -28,17 +20,38 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         // create RED node
         RedBlackNode<T> newNode = new RedBlackNode<>(data);
 
-        // empty tree → root must be black
+        // CASE 1: empty tree
         if (this.root == null) {
             this.root = newNode;
-            newNode.isBlackNode = true;
+            newNode.isBlackNode = true; // root must be black
             return;
         }
 
-        // normal BST insert
-        insertHelper(newNode, this.root);
+        // CASE 2: manual BST insert (NO BinaryNode creation)
+        BinaryNode<T> current = this.root;
+        while (true) {
+            int cmp = data.compareTo(current.data);
 
-        // fix red-red violation
+            if (cmp == 0) {
+                return; // duplicates ignored
+            } else if (cmp < 0) {
+                if (current.leftChild == null) {
+                    current.leftChild = newNode;
+                    newNode.parent = current;
+                    break;
+                }
+                current = current.leftChild;
+            } else {
+                if (current.rightChild == null) {
+                    current.rightChild = newNode;
+                    newNode.parent = current;
+                    break;
+                }
+                current = current.rightChild;
+            }
+        }
+
+        // midweek: do nothing for fixing
         ensureRedProperty(newNode);
 
         // root always black
