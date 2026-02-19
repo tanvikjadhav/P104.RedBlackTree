@@ -85,6 +85,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         tree.insert(50); 
         // Insert left and right children (both red)
         tree.insert(30); 
+        // 
         tree.insert(70); 
         // Insert 20, causing uncle (70) to trigger recoloring
         tree.insert(20); 
@@ -108,6 +109,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         tree.insert(50); 
         // Insert left child
         tree.insert(40); 
+        // 
         // Insert left-left child, triggering right rotation
         tree.insert(30); 
         
@@ -128,6 +130,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         tree.insert(50);
         // Insert left child
         tree.insert(30);
+        // 
         // Insert right child of left child, triggering double rotation
         tree.insert(40); 
         
