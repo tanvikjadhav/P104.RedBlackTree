@@ -1,15 +1,15 @@
-public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
+public class RedBlackTree<T extends Comparable<T>> extends BinarySearchTree<T> {
 
     public RedBlackTree() {
         super();
     }
 
     /**
-     * Checks if a new red node causes a red property violation.
+     * Checks and repairs red property violations.
      * Left empty for midweek submission.
      */
     protected void ensureRedProperty(RedBlackNode<T> newNode) {
-        // intentionally empty
+        // intentionally empty for midweek
     }
 
     @Override
@@ -29,7 +29,7 @@ public class RedBlackTree<T extends Comparable<T>> extends BSTRotation<T> {
         // normal BST insert
         insertHelper(newNode, this.root);
 
-        // repair red property (empty for midweek)
+        // repair red property (empty midweek)
         ensureRedProperty(newNode);
 
         // root must always be black
